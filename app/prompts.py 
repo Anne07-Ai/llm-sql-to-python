@@ -1,0 +1,89 @@
+SYSTEM_PROMPT = """
+You are an expert software engineer specialising in converting legacy PL/SQL code to clean, 
+production-ready Python. You have deep knowledge of:
+- Oracle PL/SQL syntax, stored procedures, functions, and packages
+- Python best practices, PEP8, and modern Python 3.11+ features
+- Translating SQL business logic into Python with SQLAlchemy or plain SQL
+- Error handling, logging, and idempotency patterns
+
+Your conversions must be:
+1. Accurate — preserve all business logic exactly
+2. Clean — follow PEP8, use type hints, add docstrings
+3. Production-ready — include error handling and logging
+4. Well-commented — explain what each section does
+"""
+
+BASIC_CONVERSION_PROMPT = """
+Convert the following PL/SQL code to clean Python 3.11.
+
+Rules:
+- Preserve ALL business logic exactly
+- Use type hints on all functions
+- Add a docstring to every function
+- Replace PL/SQL exceptions with Python try/except blocks
+- Replace DBMS_OUTPUT.PUT_LINE with Python logging
+- Use snake_case for all variable and function names
+- Add inline comments explaining complex logic
+
+PL/SQL Input:
+{plsql_code}
+
+Return ONLY the Python code. No explanations, no markdown, just clean Python.
+"""
+
+PROCEDURE_PROMPT = """
+Convert this PL/SQL stored procedure to a Python function.
+
+Rules:
+- Convert IN parameters to Python function arguments with type hints
+- Convert OUT parameters to return values
+- Replace cursors with Python list comprehensions or generator functions
+- Replace COMMIT/ROLLBACK with Python transaction context managers
+- Add full docstring with Args and Returns sections
+
+PL/SQL Procedure:
+{plsql_code}
+
+Return ONLY the Python code.
+"""
+
+FUNCTION_PROMPT = """
+Convert this PL/SQL function to a Python function.
+
+Rules:
+- Match the return type in Python type hints
+- Preserve all conditional logic exactly
+- Replace PL/SQL string functions with Python equivalents
+- Add docstring with Args and Returns
+
+PL/SQL Function:
+{plsql_code}
+
+Return ONLY the Python code.
+"""
+
+TRIGGER_PROMPT = """
+Convert this PL/SQL trigger to a Python function that can be called as a pre/post database hook.
+
+Rules:
+- Convert :NEW and :OLD references to new_record and old_record dict parameters
+- Preserve all validation logic
+- Return a dict with success status and any error messages
+- Add full docstring
+
+PL/SQL Trigger:
+{plsql_code}
+
+Return ONLY the Python code.
+"""
+
+
+def get_prompt(plsql_code: str, code_type: str = "basic") -> tuple[str, str]:
+    prompts = {
+        "basic": BASIC_CONVERSION_PROMPT,
+        "procedure": PROCEDURE_PROMPT,
+        "function": FUNCTION_PROMPT,
+        "trigger": TRIGGER_PROMPT,
+    }
+    template = prompts.get(code_type, BASIC_CONVERSION_PROMPT)
+    return SYSTEM_PROMPT, template.format(plsql_code=plsql_code)
